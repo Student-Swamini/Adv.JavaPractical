@@ -1,0 +1,177 @@
+CREATE DATABASE mobile_db;
+
+CREATE TABLE MOBILE (
+    Model_Number VARCHAR(20) PRIMARY KEY,
+    Model_Name VARCHAR(50),
+    Model_Color VARCHAR(20),
+    Sim_Type VARCHAR(20),
+    NetworkType VARCHAR(20),
+    BatteryCapacity INT,
+    InternalStorage INT,
+    RAM INT,
+    ProcessorType VARCHAR(50)
+);
+
+Mobile.java:-
+
+import java.sql.*;
+import java.util.Scanner;
+
+class Mobile
+{
+    public static void main(String args[]) throws Exception
+    {
+        Scanner sc = new Scanner(System.in);
+
+        Class.forName("org.postgresql.Driver");
+
+        Connection con = DriverManager.getConnection(
+            "jdbc:postgresql://localhost:5432/postgres",
+            "postgres", "");
+
+        int ch;
+
+        do
+        {
+            System.out.println("\n1. Insert");
+            System.out.println("2. Modify");
+            System.out.println("3. Delete");
+            System.out.println("4. Search");
+            System.out.println("5. View All");
+            System.out.println("6. Exit");
+
+            System.out.print("Enter your choice: ");
+            ch = sc.nextInt();
+
+            switch(ch)
+            {
+                case 1:
+                    PreparedStatement ps1 = con.prepareStatement(
+                        "INSERT INTO MOBILE VALUES(?,?,?,?,?,?,?,?,?)");
+
+                    System.out.print("Enter Model Number: ");
+                    ps1.setInt(1, sc.nextInt());
+
+                    System.out.print("Enter Model Name: ");
+                    ps1.setString(2, sc.next());
+
+                    System.out.print("Enter Color: ");
+                    ps1.setString(3, sc.next());
+
+                    System.out.print("Enter SIM Type: ");
+                    ps1.setString(4, sc.next());
+
+                    System.out.print("Enter Network Type: ");
+                    ps1.setString(5, sc.next());
+
+                    System.out.print("Enter Battery Capacity: ");
+                    ps1.setInt(6, sc.nextInt());
+
+                    System.out.print("Enter Internal Storage: ");
+                    ps1.setInt(7, sc.nextInt());
+
+                    System.out.print("Enter RAM: ");
+                    ps1.setInt(8, sc.nextInt());
+
+                    System.out.print("Enter Processor Type: ");
+                    ps1.setString(9, sc.next());
+
+                    ps1.executeUpdate();
+                    System.out.println("Record Inserted Successfully!");
+                    break;
+
+                case 2:
+                    PreparedStatement ps2 = con.prepareStatement(
+                        "UPDATE MOBILE SET Model_Name=? WHERE Model_Number=?");
+
+                    System.out.print("Enter Model Number: ");
+                    int no = sc.nextInt();
+
+                    System.out.print("Enter New Model Name: ");
+                    String name = sc.next();
+
+                    ps2.setString(1, name);
+                    ps2.setInt(2, no);
+
+                    int u = ps2.executeUpdate();
+
+                    if(u > 0)
+                        System.out.println("Record Modified!");
+                    else
+                        System.out.println("Record Not Found!");
+                    break;
+
+                case 3:
+                    PreparedStatement ps3 = con.prepareStatement(
+                        "DELETE FROM MOBILE WHERE Model_Number=?");
+
+                    System.out.print("Enter Model Number: ");
+                    ps3.setInt(1, sc.nextInt());
+
+                    int d = ps3.executeUpdate();
+
+                    if(d > 0)
+                        System.out.println("Record Deleted!");
+                    else
+                        System.out.println("Record Not Found!");
+                    break;
+
+                case 4:
+                    PreparedStatement ps4 = con.prepareStatement(
+                        "SELECT * FROM MOBILE WHERE Model_Number=?");
+
+                    System.out.print("Enter Model Number: ");
+                    ps4.setInt(1, sc.nextInt());
+
+                    ResultSet rs = ps4.executeQuery();
+
+                    while(rs.next())
+                    {
+                        System.out.println("Model Number: " + rs.getInt(1));
+                        System.out.println("Model Name: " + rs.getString(2));
+                        System.out.println("Color: " + rs.getString(3));
+                        System.out.println("SIM Type: " + rs.getString(4));
+                        System.out.println("Network: " + rs.getString(5));
+                        System.out.println("Battery: " + rs.getInt(6));
+                        System.out.println("Storage: " + rs.getInt(7));
+                        System.out.println("RAM: " + rs.getInt(8));
+                        System.out.println("Processor: " + rs.getString(9));
+                    }
+                    break;
+
+                case 5:
+                    PreparedStatement ps5 = con.prepareStatement(
+                        "SELECT * FROM MOBILE");
+
+                    ResultSet rs2 = ps5.executeQuery();
+
+                    while(rs2.next())
+                    {
+                        System.out.println(
+                            rs2.getInt(1) + " " +
+                            rs2.getString(2) + " " +
+                            rs2.getString(3) + " " +
+                            rs2.getString(4) + " " +
+                            rs2.getString(5) + " " +
+                            rs2.getInt(6) + " " +
+                            rs2.getInt(7) + " " +
+                            rs2.getInt(8) + " " +
+                            rs2.getString(9));
+                    }
+                    break;
+
+                case 6:
+                    System.out.println("Program Exited!");
+                    break;
+
+                default:
+                    System.out.println("Invalid Choice!");
+            }
+
+        } while(ch != 6);
+
+        con.close();
+        sc.close();
+    }
+}
+
